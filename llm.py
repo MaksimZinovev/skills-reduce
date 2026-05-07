@@ -56,7 +56,7 @@ def call_json(system: str, user: str) -> dict:
         clean = "\n".join(lines[1:-1] if lines[-1] == "```" else lines[1:])
 
     try:
-        return json.loads(clean)
+        return json.loads(clean, strict=False)
     except json.JSONDecodeError:
         nudge = (
             "You must respond with valid JSON only. No prose. No markdown.\n\n" + user
@@ -66,4 +66,4 @@ def call_json(system: str, user: str) -> dict:
         if clean2.startswith("```"):
             lines = clean2.splitlines()
             clean2 = "\n".join(lines[1:-1] if lines[-1] == "```" else lines[1:])
-        return json.loads(clean2)
+        return json.loads(clean2, strict=False)

@@ -10,7 +10,7 @@ class OllamaProvider(BaseLLMProvider):
 
     def call(self, system: str, user: str) -> str:
         prompt = f"SYSTEM:\n{system}\n\nUSER:\n{user}"
-        cmd = ["ollama", "run", self.model, prompt] + self.flags
+        cmd = ["ollama", "run", self.model, "--hidethinking", prompt] + self.flags
         result = subprocess.run(cmd, capture_output=True, text=True)
         if result.returncode != 0:
             raise RuntimeError(f"Ollama call failed:\n{result.stderr}")

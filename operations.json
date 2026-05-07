@@ -1,0 +1,9 @@
+{
+  "summarize":  "skills/summarize/SKILL.md",
+  "fetch":      "skills/fetch/SKILL.md",
+  "analyze":    "skills/analyze/SKILL.md",
+  "search":     "skills/search/SKILL.md",
+
+  "_classify":  "skills/classify/SKILL.md",
+  "_reduce":    "skills/reduce/SKILL.md"
+}

@@ -1,11 +1,12 @@
 {
-  "_comment": "Swap tool/model to change LLM backend. flags are appended to every call.",
-  "tool": "claude",
+  "_comment": "Swap provider/model to change LLM backend. flags are appended to every call.",
+  "provider": "claude",
   "model": "claude-sonnet-4-20250514",
   "flags": [],
 
   "_alternatives": {
-    "ollama":  { "tool": "ollama", "model": "llama3.1", "flags": [] },
-    "openai":  { "tool": "openai", "model": "gpt-4.1",  "flags": [] }
+    "ollama":  { "provider": "ollama", "model": "llama3.1", "flags": [] },
+    "openai":  { "provider": "openai", "model": "gpt-4.1",  "flags": [] },
+    "pi":      { "provider": "pi", "model": "anthropic/claude-sonnet-4", "flags": [] }
   }
 }

@@ -17,7 +17,7 @@ SCHEMA:
 RULES:
 - expanded: rewrite the chunk replacing references with your best resolution using context clues
 - resolved: list every reference found and how you resolved it
-- if a reference cannot be resolved from context alone, note it in missing[]
+- if a reference cannot be resolved from context alCan we one, note it in missing[]
 - completeness: 1.0 only if all references are fully resolved
 - next_op: "summarize" if now ready to summarize, "analyze" if complex, null if done
 

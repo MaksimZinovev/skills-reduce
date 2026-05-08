@@ -1,4 +1,4 @@
-# Task: Constraint-Aware Envelope Injection
+# Task: Constraint-Aware Envelope Injection ✅ COMPLETED
 
 ## Problem
 
@@ -93,29 +93,29 @@ cat .local/skill-tree/*.json | python3 -m json.tool | head -20
 
 Expected: session JSON exists, contains `session_id` and `stats` keys.
 
---- 
+---
 
 ## Produced Results
 
- python3 run.py --task "extract all revenue figures, validate each claim with cited sources, and analyze growth trajectory" \
-  --input "/Users/maksim/Downloads/indiehackers/docs-posts/bootstrapping-to-70k-mo-by-solving-your-own-problem-yq8vtm70hRM3gh5r2hpZ.md" \
-  --chunk-size 300
+python3 run.py --task "extract all revenue figures, validate each claim with cited sources, and analyze growth trajectory" \
+ --input "/Users/maksim/Downloads/indiehackers/docs-posts/bootstrapping-to-70k-mo-by-solving-your-own-problem-yq8vtm70hRM3gh5r2hpZ.md" \
+ --chunk-size 300
 
 === skill-tree ===
-task:   extract all revenue figures, validate each claim with cited sources, and analyze growth trajectory
+task: extract all revenue figures, validate each claim with cited sources, and analyze growth trajectory
 chunks: 4 × 300 words
-ops:    ['summarize', 'fetch', 'analyze', 'search']
+ops: ['summarize', 'fetch', 'analyze', 'search']
 
 --- pass 1 | 4 pending chunks ---
-  [chunk 0] classifying...
-  [chunk 1] classifying...
-  [chunk 1] running op: fetch
-  [chunk 2] classifying...
-  [chunk 2] running op: fetch
-  [chunk 3] classifying...
-  [chunk 3] running op: analyze
+[chunk 0] classifying...
+[chunk 1] classifying...
+[chunk 1] running op: fetch
+[chunk 2] classifying...
+[chunk 2] running op: fetch
+[chunk 3] classifying...
+[chunk 3] running op: analyze
 --- pass 2 | 1 pending chunks ---
-  [chunk 3] classifying...
+[chunk 3] classifying...
 
 --- reduce: merging 4 results ---
 
@@ -137,18 +137,18 @@ specific revenue figures were provided for other mentioned projects such
 as Missive, Leanticket.com, or Medali.st.
 
 Key points:
-  • ConferenceBadge.com reached a revenue level of ~$6,000/month (4
+• ConferenceBadge.com reached a revenue level of ~$6,000/month (4
 salaries of $1.5k each) after one year.
-  • First sale was achieved within two weeks of launch.
-  • Eventbrite integration is a primary growth driver, providing
+• First sale was achieved within two weeks of launch.
+• Eventbrite integration is a primary growth driver, providing
 approximately 50% of the user base.
-  • SEO and word-of-mouth account for the remaining user acquisition.
+• SEO and word-of-mouth account for the remaining user acquisition.
 
 === stats ===
-tokens used:   1780
-cost (est):   $0.0053
-forced stops:  0
-passes:        2
+tokens used: 1780
+cost (est): $0.0053
+forced stops: 0
+passes: 2
 
 session: .local/skill-tree/fdf84a6428e6.json
-(base)  ~/repos/skills-reduce   main ± 
+(base) ~/repos/skills-reduce   main ± 

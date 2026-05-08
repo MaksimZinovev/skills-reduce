@@ -15,6 +15,6 @@
     "completeness_floor": 0.85
   },
   "multipass": {
-    "mode": "envelope"
+    "mode": "amplify"
   }
 }

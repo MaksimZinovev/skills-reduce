@@ -22,7 +22,7 @@ _provider: BaseLLMProvider | None = None
 
 
 def _load_provider() -> BaseLLMProvider:
-    cfg = json.loads(Path("llm.json").read_text())
+    cfg = json.loads(Path("config/llm.json").read_text())
     name = cfg["provider"]
     if name not in _REGISTRY:
         raise ValueError(f"Unknown provider: {name}")

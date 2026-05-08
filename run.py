@@ -76,6 +76,40 @@ def build_context(state: ConstraintState, pass_num: int) -> dict:
     }
 
 
+def amplify(task: str, state: ConstraintState, pass_num: int = 0) -> str:
+    """Derive multipass strategy from constraints and inject into task."""
+    floor = state.floor
+    max_p = state.max_passes
+    cost = state.max_cost
+    remaining = state.max_passes - pass_num
+
+    strategy = (
+        f"STRATEGY: You have up to {max_p} passes and a ${cost} budget. "
+        f"Completeness target is {floor}. "
+    )
+
+    if max_p >= 3:
+        strategy += (
+            "Early passes (1-2): flag incomplete findings aggressively "
+            "(completeness 0.3-0.5) and chain ops via next_op. "
+            "Mid passes (3-4): consolidate (completeness 0.6-0.8). "
+            "Final pass: finalize (completeness >= 0.85). "
+        )
+    else:
+        strategy += (
+            "You have few passes. Be thorough each pass. "
+            "Aim for completeness >= 0.7 on first pass. "
+        )
+
+    if remaining <= 1:
+        strategy += (
+            f"WARNING: Only {remaining} pass(es) remaining. "
+            "Finalize now — set completeness >= 0.85 and next_op to null. "
+        )
+
+    return f"{task}\n\n{strategy}"
+
+
 def make_envelope(chunk_id: int, chunk: str, task: str,
                   constraints: dict | None = None) -> dict:
     return {
@@ -183,7 +217,8 @@ def main():
 
     # build envelopes
     constraints = build_context(state, 0) if multipass_mode in ("envelope", "both") else None
-    queue = [make_envelope(i, c, args.task, constraints) for i, c in enumerate(chunks)]
+    task_str = amplify(args.task, state) if multipass_mode in ("amplify", "both") else args.task
+    queue = [make_envelope(i, c, task_str, constraints) for i, c in enumerate(chunks)]
 
     # multi-pass loop
     pass_num = 0
@@ -205,6 +240,11 @@ def main():
             ctx = build_context(state, pass_num)
             for e in pending:
                 e["constraints"] = ctx
+
+        if multipass_mode in ("amplify", "both"):
+            task_str = amplify(args.task, state, pass_num)
+            for e in pending:
+                e["task"] = task_str
 
         for envelope in pending:
             process_chunk(envelope, ops, classify_skill, state)

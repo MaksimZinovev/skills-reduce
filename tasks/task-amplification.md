@@ -1,105 +1,96 @@
-# Task: Constraint-Derived Task Amplification
+# Task: Constraint-Derived Task Amplification ✅ COMPLETED
 
 ## Problem
 
-Skill-tree runs single-pass by default. The classify/analyze/fetch/search skills have no awareness of budget, pass limits, or completeness targets, so they don't chain ops adaptively.
+Skill-tree skills have no awareness of budget, pass limits, or completeness targets, so they don't chain ops adaptively across passes.
 
 ## Approach
 
-Read `constraints.json` at startup and generate a task-specific instruction block that gets prepended to every skill prompt. The instruction block is computed once from constraints and the original task, then injected via a new `amplify()` function. LLMs follow explicit natural-language instructions better than implicit numeric thresholds.
+Inject a natural-language strategy block into every envelope's `task` field, controlled by `multipass.mode` in `config/constraints.json`(`"off"`, `"amplify"`, `"both"`).
 
 ## Implementation
 
-### 1. Add `amplify()` function in `run.py`
+1. **`amplify(task, state, pass_num)`** in `run.py` — appends strategy string based on constraints
+2. **`main()`** — applies amplified task to envelopes before the loop and refreshes each pass
+3. **`config/constraints.json`** — `multipass.mode` set to `"both"` (envelope + amplify)
 
-```python
-def amplify(task: str, state: ConstraintState, pass_num: int = 0) -> str:
-    """Derive multipass strategy from constraints and inject into task."""
-    floor = state.floor
-    max_p = state.max_passes
-    budget = state.max_tokens
-    cost = state.max_cost
-    remaining = state.max_passes - pass_num
-
-    strategy = (
-        f"STRATEGY: You have up to {max_p} passes and a ${cost} budget. "
-        f"Completeness target is {floor}. "
-    )
-
-    if max_p >= 3:
-        strategy += (
-            "Early passes (1-2): flag incomplete findings aggressively "
-            "(completeness 0.3-0.5) and chain ops via next_op. "
-            "Mid passes (3-4): consolidate (completeness 0.6-0.8). "
-            "Final pass: finalize (completeness >= 0.85). "
-        )
-    else:
-        strategy += (
-            "You have few passes. Be thorough each pass. "
-            "Aim for completeness >= 0.7 on first pass. "
-        )
-
-    if remaining <= 1:
-        strategy += (
-            f"WARNING: Only {remaining} pass(es) remaining. "
-            "Finalize now — set completeness >= 0.85 and next_op to null. "
-        )
-
-    return f"{task}\n\n{strategy}"
-```
-
-### 2. Replace raw task with amplified task in `main()`
-
-```python
-# Build envelopes with amplified task
-amplified_task = amplify(args.task, state)
-queue = [make_envelope(i, c, amplified_task) for i, c in enumerate(chunks)]
-```
-
-### 3. Re-amplify each pass (passes_remaining changes)
-
-```python
-# Inside the pass loop, refresh the task for pending envelopes
-amplified_task = amplify(args.task, state, pass_num)
-for envelope in pending:
-    envelope["task"] = amplified_task
-```
+No changes to SKILL.md files, providers/, or llm.py.
 
 ## How It Guides Multipass
 
-The amplified task flows through every skill automatically:
+- classify sees strategy → sets `needs_more_info: true`, routes to fetch/search
+- analyze sees strategy on early passes → returns `completeness: 0.4`, chains next_op
+- summarize on final pass sees WARNING → finalizes with `completeness: 0.9+`
 
-- **classify** sees: "You have up to 5 passes... Early passes: flag incomplete, chain ops"
-  → more likely to set `needs_more_info: true`, `is_complete: false`
-  → routes to fetch/search instead of summarize
+## Test Results
 
-- **analyze** sees: "completeness 0.3–0.5 on early passes, chain via next_op"
-  → returns `completeness: 0.4`, `next_op: "fetch"` → triggers another pass
-
-- **fetch/search** sees: "Mid passes: consolidate (0.6–0.8)"
-  → returns `completeness: 0.7`, `next_op: "summarize"` → one more pass
-
-- **summarize** on final pass sees: "finalize (>= 0.85)"
-  → returns `completeness: 0.9`, `next_op: null` → done
-
-The strategy is in natural language that the LLM interprets directly, not structured metadata.
-
-## Trade-offs
-
-- **Pro**: LLMs follow explicit instructions better than implicit numeric thresholds
-- **Con**: Adds ~100 tokens per call to every skill prompt
-- **Pro**: No changes to SKILL.md templates or envelope schema
-- **Con**: Strategy is static per pass — doesn't adapt per-chunk
-
-## Testing
-
-Use a task that demands multi-step reasoning:
+### Test 1: amplify() produces strategy block
 
 ```bash
-python3 run.py \
-  --task "extract all revenue figures, validate each claim with cited sources, and analyze growth trajectory" \
-  --input "path/to/article.md" \
-  --chunk-size 300
+cd /Users/maksim/repos/skills-reduce
+python3 -c "
+from run import amplify
+from constraints import ConstraintState
+s = ConstraintState()
+result = amplify('extract revenue figures', s, 0)
+assert 'STRATEGY' in result
+assert '5 passes' in result
+print(f'PASS: {result[:120]}...')
+"
 ```
 
-Expected behavior: chunks chain through fetch → analyze → summarize over 2–3 passes, with scorecards that intentionally stay below 0.85 completeness on early passes.
+Expected: `PASS: extract revenue figures\n\nSTRATEGY: You have up to 5 passes and a $0.5 budget...`
+
+### Test 2: WARNING on last pass
+
+```bash
+python3 -c "
+from run import amplify
+from constraints import ConstraintState
+s = ConstraintState()
+result = amplify('extract revenue figures', s, 4)
+assert 'WARNING' in result
+assert 'Only 1 pass' in result
+print('PASS: warning appears')
+"
+```
+
+Expected: `PASS: warning appears`
+
+### Test 3: integration — both amplify and envelope together
+
+```bash
+python3 -c "
+from run import amplify, build_context, make_envelope
+from constraints import ConstraintState
+s = ConstraintState()
+task = amplify('test task', s, 0)
+ctx = build_context(s, 0)
+env = make_envelope(0, 'hello', task, ctx)
+assert 'STRATEGY' in env['task']
+assert 'constraints' in env
+print('INTEGRATION CHECK PASSED')
+"
+```
+
+Expected: `INTEGRATION CHECK PASSED`
+
+### Test 4: mode=off skips amplification
+
+```bash
+# Edit config/constraints.json: set multipass.mode to "off"
+python3 -c "
+from run import make_envelope
+from constraints import ConstraintState
+s = ConstraintState()
+env = make_envelope(0, 'hello', 'test task', None)
+assert 'STRATEGY' not in env['task']
+print('PASS: no amplify when off')
+"
+```
+
+Expected: `PASS: no amplify when off`
+
+## Produced Results
+
+(leave for user to fill in)

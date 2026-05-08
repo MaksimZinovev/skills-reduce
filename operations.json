@@ -1,9 +1,9 @@
 {
-  "summarize":  "skills/summarize/SKILL.md",
-  "fetch":      "skills/fetch/SKILL.md",
-  "analyze":    "skills/analyze/SKILL.md",
-  "search":     "skills/search/SKILL.md",
+  "summarize":  "skill-tree/skills/summarize/SKILL.md",
+  "fetch":      "skill-tree/skills/fetch/SKILL.md",
+  "analyze":    "skill-tree/skills/analyze/SKILL.md",
+  "search":     "skill-tree/skills/search/SKILL.md",
 
-  "_classify":  "skills/classify/SKILL.md",
-  "_reduce":    "skills/reduce/SKILL.md"
+  "_classify":  "skill-tree/skills/classify/SKILL.md",
+  "_reduce":    "skill-tree/skills/reduce/SKILL.md"
 }

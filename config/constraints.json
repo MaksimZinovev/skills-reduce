@@ -1,1 +1,20 @@
-../constraints.json
+{
+  "_comment": "Set enabled:false to disable a mechanism entirely.",
+  "budget": {
+    "enabled": true,
+    "max_tokens": 50000,
+    "cost_per_token": 3e-06,
+    "max_cost_usd": 0.5
+  },
+  "max_passes": {
+    "enabled": true,
+    "value": 5
+  },
+  "scorecard": {
+    "enabled": true,
+    "completeness_floor": 0.85
+  },
+  "multipass": {
+    "mode": "envelope"
+  }
+}

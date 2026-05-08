@@ -290,4 +290,5 @@ package-lock.json
 
 # Local
 .specstory
-.ck`
+.ck
+.local/

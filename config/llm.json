@@ -1,1 +1,23 @@
-../llm.json
+{
+  "_comment": "Swap provider/model to change LLM backend. flags are appended to every call.",
+  "provider": "ollama",
+  "model": "gemma4:31b-cloud",
+  "flags": [],
+  "_alternatives": {
+    "claude": {
+      "provider": "claude",
+      "model": "claude-sonnet-4-20250514",
+      "flags": []
+    },
+    "openai": {
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "flags": []
+    },
+    "pi": {
+      "provider": "pi",
+      "model": "glm-5.1:cloud",
+      "flags": []
+    }
+  }
+}

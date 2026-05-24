@@ -98,10 +98,3 @@ When all chunks done → reduce → final answer
 
 - Python 3.10+
 - One of: `claude` CLI, `ollama` CLI, `openai` CLI installed and authenticated. Extend `llm.py` to add more.
-
-Save this as task. Follow naming example of tasks/2026-05-07__task_1.md.
-Include concise specific sections in task 3 Task,  Follow up questions (Q and A),  Approved implementation plan,
-Relevant notes and evidence , Closest reusable, impacted code,  functions, files found,
-Simplest solution (implementation) detail, Testable acceptance  criteria (in most cases from user perspective),
-Test results (in most cases, exact command,  input, expected output).
-Keep under 50 lines. Use clear, simple language,
